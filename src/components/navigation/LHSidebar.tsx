@@ -90,11 +90,24 @@ export default function LHSidebar() {
                   <p className="text-xs text-gray-3 mt-1">
                     {`${ notice.PAN_NT_ST_DT } ~ ${ notice.CLSG_DT }`}
                   </p>
-                  {notice.AIS_TP_CD_NM && (
-                    <span className="inline-block mt-2 px-2 py-1 text-xs bg-gray-8 text-gray-1 rounded">
-                      {notice.AIS_TP_CD_NM}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1 mt-2">
+                    {notice.AIS_TP_CD_NM && (
+                      <span className="inline-block px-2 py-1 text-xs bg-gray-8 text-gray-1 rounded">
+                        {notice.AIS_TP_CD_NM}
+                      </span>
+                    )}
+                    {/* 마감된 공고도 함께 내려오므로 상태를 구분해 보여준다. */}
+                    {notice.PAN_SS && (
+                      <span className={`inline-block px-2 py-1 text-xs rounded ${
+                        notice.PAN_SS === '공고중'
+                          ? 'bg-accent-1/10 text-accent-1'
+                          : 'bg-gray-8 text-gray-3'
+                      }`}
+                      >
+                        {notice.PAN_SS}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

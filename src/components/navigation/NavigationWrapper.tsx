@@ -1,13 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-// import { useState } from 'react';
+import { useState } from 'react';
 // import DebugSidebar from '@/components/navigation/DebugSidebar';
 import { ExtendedLocationData } from '@/types';
 import Logo from '@/components/icons/Logo';
 import UploadSidebar from '@/components/navigation/UploadSidebar';
-// import LHSidebar from '@/components/navigation/LHSidebar';
-// import Tabs from '@/components/ui/Tabs';
+import LHSidebar from '@/components/navigation/LHSidebar';
+import Tabs from '@/components/ui/Tabs';
 
 interface NavigationWrapperProps {
   showAllMarkers: boolean;
@@ -17,7 +17,10 @@ interface NavigationWrapperProps {
   onDataUploaded: (data: ExtendedLocationData[])=> void;
 }
 
-// type TabType = '업로드' | 'LH' | 'SH' | 'GH';
+// 공공기관 탭이 앞에 오고 업로드가 그 옆에 붙는다. SH·GH는 여기에 이어서 추가한다.
+type TabType = 'LH' | '업로드';
+
+const TABS: TabType[] = ['LH', '업로드'];
 
 export default function NavigationWrapper({
   // showAllMarkers,
@@ -27,9 +30,8 @@ export default function NavigationWrapper({
   onDataUploaded,
 }: NavigationWrapperProps) {
   const router = useRouter();
-  // const [lhData] = useState<any>(null);
-  // const [activeTab, setActiveTab] = useState<TabType>('업로드');
-  // const tabs: TabType[] = ['업로드', 'LH', 'SH', 'GH'];
+  // LH 공고는 아직 지도에 연결되지 않아 업로드를 기본 탭으로 둔다.
+  const [activeTab, setActiveTab] = useState<TabType>('업로드');
 
   return (
     <>
@@ -48,31 +50,14 @@ export default function NavigationWrapper({
           </button>
         </header>
 
-        {/* 업로드 영역만 활성화 */}
-        <UploadSidebar onDataUploaded={onDataUploaded} />
-
-        {/* 탭 임시 비활성화 */}
-        {/* <Tabs
-          tabs={tabs}
+        <Tabs
+          tabs={TABS}
           activeTab={activeTab}
           onTabChange={setActiveTab}
         />
-        {activeTab === '업로드' && (
-          <UploadSidebar onDataUploaded={onDataUploaded} />
-        )}
-        {activeTab === 'LH' && (
-          <LHSidebar />
-        )}
-        {activeTab === 'SH' && (
-          <div className="w-full bg-background rounded-lg shadow-lg p-4">
-            <p className="text-gray-3">{'SH 공고 내용을 준비 중입니다.'}</p>
-          </div>
-        )}
-        {activeTab === 'GH' && (
-          <div className="w-full bg-background rounded-lg shadow-lg p-4">
-            <p className="text-gray-3">{'GH 공고 내용을 준비 중입니다.'}</p>
-          </div>
-        )} */}
+
+        {activeTab === 'LH' && <LHSidebar />}
+        {activeTab === '업로드' && <UploadSidebar onDataUploaded={onDataUploaded} />}
 
         {/* <DebugSidebar
           showAllMarkers={showAllMarkers}

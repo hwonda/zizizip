@@ -1,4 +1,12 @@
 import { NextResponse } from 'next/server';
+import { LHNotice } from '@/types/lh';
+
+/** 서울특별시 지역 코드. LH API가 서버에서 걸러준다. */
+const SEOUL_CNP_CD = '11';
+/** 매입임대 공고유형 코드. 이 값은 서버 필터가 먹지 않아 받은 뒤 걸러낸다. */
+const MAEIPIMDAE_AIS_TP_CD = '26';
+/** 서울 전체 공고가 20건 안팎이라 한 페이지로 충분하다. */
+const PAGE_SIZE = '100';
 
 export async function GET() {
   try {
@@ -11,15 +19,11 @@ export async function GET() {
       );
     }
 
-    const today = new Date();
-    const formattedDate = `${ today.getFullYear() }.${ String(today.getMonth() + 1).padStart(2, '0') }.${ String(today.getDate()).padStart(2, '0') }`;
-
     const params = new URLSearchParams({
       ServiceKey: apiKey,
-      PG_SZ: '10',
+      PG_SZ: PAGE_SIZE,
       PAGE: '1',
-      PAN_NT_ST_DT: formattedDate,
-      CLSG_DT: formattedDate,
+      CNP_CD: SEOUL_CNP_CD,
     });
 
     const apiUrl = `http://apis.data.go.kr/B552555/lhLeaseNoticeInfo1/lhLeaseNoticeInfo1?${ params.toString() }`;
@@ -32,12 +36,14 @@ export async function GET() {
 
     const data = await response.json();
 
-    // API 응답이 배열 형태로 오므로 두 번째 요소를 반환
-    if (Array.isArray(data) && data.length > 1) {
-      return NextResponse.json(data[1]);
-    }
+    // 응답이 [metadata, { dsList }] 배열로 오거나 { dsList } 객체로 온다.
+    const payload = Array.isArray(data) && data.length > 1 ? data[1] : data;
+    const notices: LHNotice[] = payload?.dsList ?? [];
 
-    return NextResponse.json(data);
+    return NextResponse.json({
+      ...payload,
+      dsList: notices.filter((notice) => notice.AIS_TP_CD === MAEIPIMDAE_AIS_TP_CD),
+    });
   } catch (error) {
     console.error('[LH API] Error:', error);
     return NextResponse.json(
