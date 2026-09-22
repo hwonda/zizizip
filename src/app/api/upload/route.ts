@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { parse } from 'papaparse';
 import * as XLSX from 'xlsx';
 import { LocationData } from '@/types';
-import { extractDataFromHeaderRow } from '@/utils/csvParser';
+import { buildPriceSetLabel, extractDataFromHeaderRow, resolveColumnLabelPaths } from '@/utils/csvParser';
 
 // 간단한 인메모리 캐시 구현
 interface CacheItem<T> {
@@ -345,11 +345,14 @@ export async function POST(request: NextRequest) {
     // 헤더 row 찾기 및 데이터 추출
     let headerRow: string[];
     let dataRows: string[][];
+    let labelPaths: string[][];
 
     try {
       const extracted = extractDataFromHeaderRow(data);
       headerRow = extracted.headerRow;
       dataRows = extracted.dataRows;
+      // 적용 계층('청년1순위' 등)은 leaf 헤더 위쪽 병합 행에 있다.
+      labelPaths = resolveColumnLabelPaths(data, extracted.headerIndex);
     } catch (error) {
       return NextResponse.json(
         { success: false, error: error instanceof Error ? error.message : '헤더를 찾을 수 없습니다' },
@@ -525,10 +528,13 @@ export async function POST(request: NextRequest) {
 
               // 적어도 하나의 임대 가격 정보가 있는 경우에만 추가
               if (setDeposit || setMonthly) {
+                const labelColumn = multiplePriceColumns.depositColumns[priceIndex]
+                  ?? multiplePriceColumns.monthlyColumns[priceIndex];
+
                 rentalSets.push({
                   deposit: setDeposit,
                   monthly: setMonthly,
-                  label: `임대조건 ${ priceIndex + 1 }`,
+                  label: buildPriceSetLabel(labelPaths[labelColumn], priceIndex),
                 });
               }
             }

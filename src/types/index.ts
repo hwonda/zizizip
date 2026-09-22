@@ -25,7 +25,8 @@ export interface LocationData {
   priceSets?: Array<{
     deposit?: number; // 임대보증금
     monthly?: number; // 월임대료
-    label?: string; // 가격 세트 라벨 (예: "임대조건 1", "임대조건 2" 등)
+    // 적용 계층 라벨 (예: "청년1순위 (최대전환)"). 원본 헤더에서 계층을 못 찾으면 "임대조건 N"
+    label?: string;
   }>;
 
   // 좌표
