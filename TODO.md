@@ -49,7 +49,7 @@ Phase 0 전체를 끝낸 뒤 지도 연결이 아니라, **공고 한 건을 일
 ### 0-1. 프로젝트 구조 + 최소 배포 검증
 - [x] `backend/` 디렉토리 생성, pyproject.toml, venv
 - [x] FastAPI 최소 뼈대 (health check, notices, housing stub)
-- [ ] **Vercel에 FastAPI 배포 검증** (300초 제한 확인, CORS 설정)
+- [x] **Vercel에 FastAPI 배포 검증** — `/api/py/*` prefix로 health·notices·docs 200 확인 (콜드스타트 1.5s)
 - [x] Supabase 프로젝트 생성 (Auth + PostgreSQL + Storage)
 - [x] 환경변수 관리 (.env.local에 SUPABASE_URL, SUPABASE_KEY, SUPABASE_SERVICE_KEY 추가)
 
@@ -78,9 +78,9 @@ collection_runs     수집 실행 이력 (시각, 상태, 공고·파일·처리
 - [ ] rental_options: 적용 계층이 다른 가격을 자유 선택 옵션으로 취급하지 않음
 
 ### 0-3. 공고 한 건 수집 → 파싱 → 지도 연결 (수직 관통)
-- [ ] PoC를 모듈화 (poc/ → backend/collector/)
-- [ ] 서울+매입임대 공고 1건 수집 → notice_files에 기록
-- [ ] 첨부 다운로드 → Supabase Storage 저장
+- [x] PoC를 모듈화 (poc/ → backend/collector/)
+- [x] 서울+매입임대 공고 1건 수집 → notice_files에 기록
+- [x] 첨부 다운로드 → Supabase Storage 저장
 - [ ] Excel 파서: 병합 헤더 해석 → housing_units + rental_options 저장
 - [ ] 지오코딩: 해당 공고 주소 → geocode_cache 저장
 - [ ] FastAPI: `GET /notices`, `GET /notices/{id}` 최소 구현
@@ -88,16 +88,26 @@ collection_runs     수집 실행 이력 (시각, 상태, 공고·파일·처리
 - [ ] **한 건이 지도에 뜨는 것을 확인한 뒤 다음 진행**
 
 ### 0-4. Excel 파서 확장
-- [ ] 청년 양식 (공급형, 성별용도 추가 컬럼)
-- [ ] 신혼Ⅰ 양식 (계층별 4세트)
-- [ ] 신혼Ⅱ 양식 (소득구간별 2세트)
+- [x] 병합 헤더에서 컬럼 경로 복원 (양식별 분기 없이 공통 처리)
+- [x] 임대조건 컬럼을 (적용 계층, 세트) 단위로 짝짓기
 - [ ] 공통 컬럼 매핑 (주소, 동, 호, 면적, 방수, 층수, 승강기, 주택유형)
 - [ ] 완료 기준 (기존 TS 파서가 아닌 공식 Excel 기준):
-  - 신혼Ⅰ 65행, 신혼Ⅱ 242행 보존
-  - 가격의 적용 계층과 조합(기본/최대전환) 보존
+  - 행 수는 A열 '순번'이 연속하는 구간과 일치하고 누락이 없음
+  - 가격의 적용 계층과 세트(기본/최대전환)를 원문 그대로 보존
   - 청년의 공급형·성별용도 의미 보존
-  - 빈 값과 0 구분
+  - 빈 값과 0 구분 (빈 값은 NULL로 저장)
   - 헤더 변경 시 잘못 저장하지 않고 검토 대상으로 분류
+- [ ] 검증 기준선 (`python -m backend.collector.dump_layout <파일>`):
+
+  | 양식 | 데이터 행 | 임대조건 조합 | 검토필요 컬럼 |
+  |------|----------|--------------|-------------|
+  | 청년 26년 | 420 | 4 | 0 |
+  | 신혼Ⅰ 26년 | 81 | 4 | 0 |
+  | 신혼Ⅱ 26년 | 67 | 2 | 0 |
+  | 신혼Ⅰ 25년 | 166 | 4 | 0 |
+
+  - 25년 양식이 코드 수정 없이 파싱되므로 연도별 분기는 두지 않는다
+  - CSV로 내려받은 파일은 계층 행이 아예 없어 복원 불가 → `임대조건 N` 폴백
 
 ### 0-5. 배치 지오코딩
 - [ ] VWorld API 비동기 호출 (동시 요청 수 제한, 타임아웃, 재시도 간격)
