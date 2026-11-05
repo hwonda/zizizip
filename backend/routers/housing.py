@@ -12,12 +12,13 @@ from backend.schemas import (
 router = APIRouter(prefix="/housing", tags=["housing"])
 
 # --- Mock data for stub implementation ---
+# 실제 구현은 Phase 1-1. 지도 연결은 /notices/{pan_id}로 하므로 아직 필요하지 않다.
 
 _MOCK_ITEMS: list[HousingDetailResponse] = [
     HousingDetailResponse(
         unit=HousingUnitResponse(
-            id="unit-001",
-            notice_id="2024-0001",
+            id=1,
+            notice_id=1,
             address="서울특별시 강남구 역삼동 123",
             address_raw="서울특별시 강남구 역삼동 123",
             building="A동",
@@ -37,8 +38,8 @@ _MOCK_ITEMS: list[HousingDetailResponse] = [
         ),
         rental_options=[
             RentalOptionResponse(
-                id="opt-001",
-                housing_unit_id="unit-001",
+                id=1,
+                housing_unit_id=1,
                 eligibility_group="청년",
                 eligibility_label_raw="청년(만 19~39세)",
                 option_type="임대",
@@ -49,8 +50,8 @@ _MOCK_ITEMS: list[HousingDetailResponse] = [
     ),
     HousingDetailResponse(
         unit=HousingUnitResponse(
-            id="unit-002",
-            notice_id="2024-0002",
+            id=2,
+            notice_id=2,
             address="경기도 성남시 분당구 정자동 456",
             address_raw="경기도 성남시 분당구 정자동 456",
             building="B동",
@@ -70,8 +71,8 @@ _MOCK_ITEMS: list[HousingDetailResponse] = [
         ),
         rental_options=[
             RentalOptionResponse(
-                id="opt-002",
-                housing_unit_id="unit-002",
+                id=2,
+                housing_unit_id=2,
                 eligibility_group="신혼부부",
                 eligibility_label_raw="신혼부부(혼인 7년 이내)",
                 option_type="임대",

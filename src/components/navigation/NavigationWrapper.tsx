@@ -30,8 +30,7 @@ export default function NavigationWrapper({
   onDataUploaded,
 }: NavigationWrapperProps) {
   const router = useRouter();
-  // LH 공고는 아직 지도에 연결되지 않아 업로드를 기본 탭으로 둔다.
-  const [activeTab, setActiveTab] = useState<TabType>('업로드');
+  const [activeTab, setActiveTab] = useState<TabType>('LH');
 
   return (
     <>
@@ -56,7 +55,8 @@ export default function NavigationWrapper({
           onTabChange={setActiveTab}
         />
 
-        {activeTab === 'LH' && <LHSidebar />}
+        {/* 탭이 바뀌면 사이드바가 언마운트되므로 지도에는 활성 탭의 데이터만 남는다. */}
+        {activeTab === 'LH' && <LHSidebar onDataUploaded={onDataUploaded} />}
         {activeTab === '업로드' && <UploadSidebar onDataUploaded={onDataUploaded} />}
 
         {/* <DebugSidebar

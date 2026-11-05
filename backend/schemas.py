@@ -14,6 +14,8 @@ class NoticeResponse(BaseModel):
     status: str | None = None
     notice_type: str | None = None
     dtl_url: str | None = None
+    #: 파싱까지 끝난 주택 수. 0이면 지도에 띄울 것이 없다.
+    unit_count: int = 0
 
 
 class NoticeListResponse(BaseModel):
@@ -28,8 +30,8 @@ class NoticeListResponse(BaseModel):
 class HousingUnitResponse(BaseModel):
     """Single housing unit."""
 
-    id: str
-    notice_id: str
+    id: int
+    notice_id: int
     address: str | None = None
     address_raw: str | None = None
     building: str | None = None
@@ -51,8 +53,8 @@ class HousingUnitResponse(BaseModel):
 class RentalOptionResponse(BaseModel):
     """Rental pricing option for a housing unit."""
 
-    id: str
-    housing_unit_id: str
+    id: int
+    housing_unit_id: int
     eligibility_group: str | None = None
     eligibility_label_raw: str | None = None
     option_type: str | None = None
