@@ -130,10 +130,10 @@ export default function PopupOverlay({ map, selectedLocationGroup, onClose }: Po
 
           {/* 속성 배지 */}
           <div className="flex flex-wrap gap-1 text-sm">
-            {selectedUnit.floor && <Badge text={selectedUnit.floor.toString() + '층'} />}
-            {selectedUnit.exclusiveArea && <Badge title="전용" text={formatArea(selectedUnit.exclusiveArea)} />}
-            {selectedUnit.rooms && <Badge title="방" text={selectedUnit.rooms.toString() + '개'} />}
-            {selectedUnit.livingArea && <Badge title="공용" text={formatArea(selectedUnit.livingArea)} />}
+            {!!selectedUnit.floor && <Badge text={selectedUnit.floor.toString() + '층'} />}
+            {!!selectedUnit.exclusiveArea && <Badge title="전용" text={formatArea(selectedUnit.exclusiveArea)} />}
+            {!!selectedUnit.rooms && <Badge title="방" text={selectedUnit.rooms.toString() + '개'} />}
+            {!!selectedUnit.livingArea && <Badge title="공용" text={formatArea(selectedUnit.livingArea)} />}
           </div>
 
           {/* 가격 정보 */}
