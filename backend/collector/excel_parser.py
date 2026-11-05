@@ -113,13 +113,15 @@ def find_data_start(ws: Worksheet, header_start: int) -> int:
 
 
 def find_data_end(ws: Worksheet, data_start: int) -> int:
-    """A열 순번이 끊기는 지점 직전까지를 데이터로 본다."""
+    """A열에 숫자가 있는 마지막 행을 데이터의 끝으로 본다.
+
+    처음 끊기는 곳에서 멈추면 순번 한 칸이 비었을 때 뒤의 행을 통째로 잃는다.
+    구간 안의 순번이 연속하는지는 mapper.find_problems가 검사한다.
+    """
     last = data_start - 1
     for row in range(data_start, ws.max_row + 1):
         if isinstance(ws.cell(row, 1).value, (int, float)):
             last = row
-        else:
-            break
     return last
 
 
