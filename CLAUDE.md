@@ -4,7 +4,7 @@
 
 **zizizip 2.0** 전환 중. 1.0(수동 업로드+지도)은 운영 중이며, 2.0은 LH 공고 자동 수집+추천을 추가한다.
 
-현재 단계: **Phase 0 진행 중** — 0-1은 Vercel 배포 검증만 남음, 0-2 완료(Supabase에 스키마 적용됨), 0-3 착수 대기.
+현재 단계: **Phase 0 진행 중** — 0-3~0-6 구현 완료, 0-7 Admin 착수 전.
 
 작업 진행 시 `TODO.md`의 해당 체크박스를 완료 표시할 것.
 
@@ -48,7 +48,8 @@ zizizip/
 - `npm run dev` — Next.js 개발 서버 (Turbopack, port 8253)
 - `npm run build` — 프로덕션 빌드
 - `npm run lint` — ESLint 검사
-- `backend/.venv/bin/uvicorn backend.main:app --reload --port 8000` — FastAPI 개발 서버
+- `backend/.venv/bin/uvicorn backend.main:app --reload --port 8000` — FastAPI 개발 서버 (`npm run dev`와 함께 켜 둘 것. 꺼져 있으면 `/api/py/*`가 500을 반환하고 LH 탭이 로딩에 실패한다)
+- `backend/.venv/bin/pytest backend/tests` — 백엔드 테스트
 - `python3 poc/lh_attachment_poc.py` — LH 첨부 다운로드 PoC
 
 ## Environment Variables (.env.local)
