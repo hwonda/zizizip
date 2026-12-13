@@ -1,6 +1,6 @@
 """수집 CLI.
 
-    python -m backend.collector                 서울+매입임대 전체
+    python -m backend.collector                 전국 주거용 공고 전체 (상가·토지·가정어린이집 제외)
     python -m backend.collector --limit 1       공고 1건만 (0-3 수직 관통 검증용)
     python -m backend.collector --dry-run       DB·Storage 쓰기 없이 조회만
 """
@@ -28,8 +28,8 @@ def collect(*, days: int, limit: int, dry_run: bool, run_type: str) -> int:
     print(f"[1] LH API 조회: {date_from} ~ 현재")
 
     all_notices = lh_api.fetch_notices(date_from)
-    targets = lh_api.filter_seoul_maeipimdae(all_notices)
-    print(f"    전체 {len(all_notices)}건 → 서울+매입임대 {len(targets)}건")
+    targets = lh_api.filter_residential(all_notices)
+    print(f"    전체 {len(all_notices)}건 → 주거용 {len(targets)}건")
 
     if limit:
         targets = targets[:limit]
@@ -37,7 +37,7 @@ def collect(*, days: int, limit: int, dry_run: bool, run_type: str) -> int:
 
     if dry_run:
         for n in targets:
-            print(f"    - [{n['PAN_ID']}] {n.get('PAN_NM')}")
+            print(f"    - [{n['PAN_ID']}] ({n.get('CNP_CD_NM')}/{n.get('AIS_TP_CD_NM')}) {n.get('PAN_NM')}")
         print("[dry-run] DB·Storage 쓰기 생략")
         return 0
 
@@ -75,6 +75,10 @@ def collect(*, days: int, limit: int, dry_run: bool, run_type: str) -> int:
 def _collect_one(notice: dict, counters: dict[str, int]) -> None:
     """공고 1건의 메타와 공급주택목록 첨부를 저장한다."""
     notice_id = repository.upsert_notice(notice)
+
+    # 매입임대 말고는 호별 목록 양식을 검증하지 않았다. 공고 메타만 남기고 목록·원문 링크로 보여준다.
+    if not lh_api.has_unit_list(notice):
+        return
 
     dtl_url = notice.get("DTL_URL")
     if not dtl_url:

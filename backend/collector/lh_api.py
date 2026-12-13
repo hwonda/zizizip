@@ -65,14 +65,27 @@ def _extract_ds_list(data: object) -> list[dict]:
     return []
 
 
-def filter_seoul_maeipimdae(notices: list[dict]) -> list[dict]:
-    """서울 + 매입임대 공고만 남긴다."""
+#: 주거용이 아닌 상위 유형 (UPP_AIS_TP_NM). 지역은 거르지 않는다. 지역·상태 필터는 화면에서 한다.
+EXCLUDED_PARENT_TYPES = frozenset({"상가", "토지"})
+#: 상위 유형은 임대주택이지만 입주자가 아니라 운영자를 모집하는 유형 (AIS_TP_CD_NM).
+EXCLUDED_NOTICE_TYPES = frozenset({"가정어린이집"})
+#: 공급주택목록 Excel을 주택 단위로 파싱할 수 있는 유형. 나머지는 공고 메타만 저장한다.
+UNIT_LIST_NOTICE_TYPES = frozenset({"매입임대"})
+
+
+def filter_residential(notices: list[dict]) -> list[dict]:
+    """전국의 주거용 공고(분양·임대)만 남긴다. 상가·토지·가정어린이집은 뺀다."""
     return [
         n
         for n in notices
-        if "매입임대" in n.get("PAN_NM", "")
-        and ("서울" in n.get("PAN_NM", "") or n.get("CNP_CD_NM") == "서울특별시")
+        if n.get("UPP_AIS_TP_NM") not in EXCLUDED_PARENT_TYPES
+        and n.get("AIS_TP_CD_NM") not in EXCLUDED_NOTICE_TYPES
     ]
+
+
+def has_unit_list(notice: dict) -> bool:
+    """공급주택목록 첨부를 찾아볼 공고인지."""
+    return notice.get("AIS_TP_CD_NM") in UNIT_LIST_NOTICE_TYPES
 
 
 def default_date_from(days: int = 90) -> str:

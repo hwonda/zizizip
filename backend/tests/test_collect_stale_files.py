@@ -61,7 +61,9 @@ def listing(monkeypatch, *file_ids):
 
 def collect() -> None:
     counters = {"files_downloaded": 0, "files_parsed": 0, "units_created": 0}
-    collector._collect_one({"PAN_ID": "P", "DTL_URL": "http://lh"}, counters)
+    collector._collect_one(
+        {"PAN_ID": "P", "DTL_URL": "http://lh", "AIS_TP_CD_NM": "매입임대"}, counters
+    )
 
 
 def test_old_files_retire_after_every_new_file_parses(monkeypatch, repo):
