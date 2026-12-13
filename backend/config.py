@@ -15,6 +15,9 @@ class Settings:
 
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
+    # 수집기 전용. RLS상 anon 키로는 쓰기가 막혀 있어 service_role이 필요하다.
+    SUPABASE_SERVICE_KEY: str = os.getenv("SUPABASE_SERVICE_KEY", "")
+    STORAGE_BUCKET: str = os.getenv("STORAGE_BUCKET", "lh-attachments")
     VWORLD_API_KEY: str = os.getenv("NEXT_PUBLIC_VWORLD_API_KEY", "")
     LH_API_KEY: str = os.getenv("NEXT_PUBLIC_LH_API_KEY", "")
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:8253")

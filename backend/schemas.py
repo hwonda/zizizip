@@ -13,7 +13,13 @@ class NoticeResponse(BaseModel):
     end_date: str | None = None
     status: str | None = None
     notice_type: str | None = None
+    #: 상위 유형 (임대주택, 주거복지, 분양주택, 공공분양(신혼희망))
+    parent_type: str | None = None
     dtl_url: str | None = None
+    #: 파싱까지 끝난 주택 수. 0이면 지도에 띄울 것이 없다.
+    unit_count: int = 0
+    #: 공고명에서 추정한 대상 태그 (청년, 신혼·신생아, 고령자, 다자녀). 자격 판정이 아니다.
+    targets: list[str] = []
 
 
 class NoticeListResponse(BaseModel):
@@ -28,8 +34,8 @@ class NoticeListResponse(BaseModel):
 class HousingUnitResponse(BaseModel):
     """Single housing unit."""
 
-    id: str
-    notice_id: str
+    id: int
+    notice_id: int
     address: str | None = None
     address_raw: str | None = None
     building: str | None = None
@@ -51,8 +57,8 @@ class HousingUnitResponse(BaseModel):
 class RentalOptionResponse(BaseModel):
     """Rental pricing option for a housing unit."""
 
-    id: str
-    housing_unit_id: str
+    id: int
+    housing_unit_id: int
     eligibility_group: str | None = None
     eligibility_label_raw: str | None = None
     option_type: str | None = None

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { IncomeTier } from '@/utils/incomeTier';
 
 // 층수 카테고리 타입
 export type FloorCategory = '1층' | '저층' | '중층' | '고층';
@@ -45,6 +46,12 @@ export interface FilterState {
   // 매매가 필터 (만원)
   sale: SliderRange;
 
+  // 희망 지역(시·도). 주소가 이 이름으로 시작하는 주택만 남긴다. 비면 전체.
+  regions: string[];
+
+  // 소득 구간. 정하면 그 구간에 해당하는 가격 세트만 예산 비교에 쓴다.
+  incomeTier: IncomeTier | null;
+
   // Actions
   setIsOpen: (isOpen: boolean)=> void;
   togglePanel: ()=> void;
@@ -65,6 +72,10 @@ export interface FilterState {
   setDeposit: (range: SliderRange)=> void;
   setMonthly: (range: SliderRange)=> void;
   setSale: (range: SliderRange)=> void;
+
+  setRegions: (regions: string[])=> void;
+  setIncomeTier: (tier: IncomeTier | null)=> void;
+  setRooms: (rooms: RoomCategory[])=> void;
 
   resetFilters: ()=> void;
 }
@@ -98,6 +109,9 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   deposit: { ...SLIDER_DEFAULTS.deposit },
   monthly: { ...SLIDER_DEFAULTS.monthly },
   sale: { ...SLIDER_DEFAULTS.sale },
+
+  regions: [],
+  incomeTier: null,
 
   // 패널 제어
   setIsOpen: (isOpen) => set({ isOpen }),
@@ -171,6 +185,11 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   setDeposit: (range) => set({ deposit: range }),
   setMonthly: (range) => set({ monthly: range }),
   setSale: (range) => set({ sale: range }),
+
+  setRegions: (regions) => set({ regions }),
+  setIncomeTier: (incomeTier) => set({ incomeTier }),
+  // 비어 있으면 '상관없음'이라 전부 켠다.
+  setRooms: (rooms) => set({ rooms: new Set(rooms.length > 0 ? rooms : ALL_ROOMS) }),
 
   // 필터 초기화
   resetFilters: () => {

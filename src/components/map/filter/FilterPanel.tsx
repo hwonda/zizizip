@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useRef, useCallback, useMemo, useState } from 'react';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { X, RotateCcw } from 'lucide-react';
 import {
   useFilterStore,
@@ -17,6 +18,53 @@ import SliderFilter from './SliderFilter';
 
 interface FilterPanelProps {
   className?: string;
+}
+
+const PANEL_WIDTH = 320;
+const GAP = 8;
+
+interface AnchorPosition {
+  left: number;
+  top: number;
+  maxHeight: number;
+}
+
+/**
+ * 데스크톱에서 패널을 '더보기' 칩 오른쪽에 붙인다(간격 8px, 위쪽 맞춤).
+ * 오른쪽 공간이 모자라면 화면 오른쪽 끝에 맞춰 넘치지 않게 하고, 높이는 화면 아래까지로 줄인다.
+ * 칩 바가 가로로 스크롤되거나 화면 크기·레이아웃이 바뀌어도 따라가도록 열려 있는 동안 매 프레임 칩 위치를 본다
+ * (위치가 바뀔 때만 상태를 갱신한다).
+ */
+function useChipAnchor(enabled: boolean): AnchorPosition | null {
+  const [position, setPosition] = useState<AnchorPosition | null>(null);
+
+  useLayoutEffect(() => {
+    if (!enabled) {
+      setPosition(null);
+      return;
+    }
+    let frame = 0;
+    let last = '';
+    const update = () => {
+      const chip = document.querySelector('[data-testid=chip-more]');
+      if (chip) {
+        const rect = chip.getBoundingClientRect();
+        const left = Math.max(GAP, Math.min(rect.right + GAP, window.innerWidth - PANEL_WIDTH - GAP));
+        const top = Math.max(GAP, rect.top);
+        const next = { left, top, maxHeight: window.innerHeight - top - 16 };
+        const key = `${ next.left },${ next.top },${ next.maxHeight }`;
+        if (key !== last) {
+          last = key;
+          setPosition(next);
+        }
+      }
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    return () => cancelAnimationFrame(frame);
+  }, [enabled]);
+
+  return position;
 }
 
 // 슬라이더 눈금 위치 (marks)
@@ -95,6 +143,9 @@ export default function FilterPanel({ className = '' }: FilterPanelProps) {
     setSale,
     resetFilters,
   } = useFilterStore();
+
+  const isMobile = useIsMobile();
+  const anchor = useChipAnchor(isOpen && !isMobile);
 
   // 패널 외부 클릭 감지
   useEffect(() => {
@@ -222,30 +273,37 @@ export default function FilterPanel({ className = '' }: FilterPanelProps) {
   return (
     <div
       ref={panelRef}
-      className={`absolute top-0 right-24 w-[320px] z-50 bg-background rounded-xl shadow-xl border border-gray-8 overflow-hidden ${ className }`}
+      data-testid="filter-panel"
+      role="dialog"
+      aria-label="주택 필터"
+      // 모바일은 화면 안에 꽉 차게 고정하고 하단 바(56px)를 피한다. 데스크톱은 '더보기' 칩 오른쪽에 붙인다(useChipAnchor).
+      style={anchor ? { left: anchor.left, top: anchor.top, maxHeight: anchor.maxHeight } : undefined}
+      className={`fixed inset-x-2 top-2 max-h-[calc(100dvh-80px-env(safe-area-inset-bottom))] md:inset-x-auto md:w-[320px] z-[60] flex flex-col bg-background rounded-xl shadow-xl border border-gray-8 overflow-hidden ${ className }`}
     >
       {/* 헤더 */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-8 bg-gray-10">
+      <div className="shrink-0 flex items-center justify-between px-4 py-2 md:py-3 border-b border-gray-8 bg-gray-10">
         <h3 className="font-bold text-main">{'주택 필터'}</h3>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={resetFilters}
             disabled={isDefaultFilter}
-            className={`p-1.5 rounded-lg transition-colors ${
+            className={`flex items-center justify-center size-10 md:size-7 rounded-lg transition-colors ${
               isDefaultFilter
                 ? 'text-gray-6 cursor-not-allowed'
-                : 'text-gray-4 hover:text-primary hover:bg-gray-9'
+                : 'text-gray-2 hover:text-accent-text hover:bg-gray-9'
             }`}
             title="필터 초기화"
+            aria-label="필터 초기화"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="p-1.5 rounded-lg text-gray-4 hover:text-error hover:bg-gray-9 transition-colors"
+            className="flex items-center justify-center size-10 md:size-7 rounded-lg text-gray-2 hover:text-error hover:bg-gray-9 transition-colors"
             title="닫기"
+            aria-label="필터 닫기"
           >
             <X className="w-4 h-4" />
           </button>
@@ -253,7 +311,7 @@ export default function FilterPanel({ className = '' }: FilterPanelProps) {
       </div>
 
       {/* 필터 컨텐츠 */}
-      <div className="flex flex-col gap-2 p-4 overflow-y-auto max-h-[800px]">
+      <div className="flex-1 min-h-0 flex flex-col gap-2 p-4 overflow-y-auto">
         {/* 1. 주택유형 */}
         {availableHouseTypes.length > 0 && (
           <CheckboxFilter

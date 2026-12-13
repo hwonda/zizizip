@@ -178,10 +178,10 @@ export default function LandingPage() {
   };
 
   return (
-    <div className='min-h-screen flex flex-col bg-gradient-to-br from-[#fafafa] to-[#f5f5f5] overflow-hidden'>
+    <div className='min-h-screen flex flex-col bg-gradient-to-br from-[#fafafa] to-[#f5f5f5] dark:from-gray-10 dark:to-background overflow-hidden'>
       <header className='absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[800px] p-8 z-10 backdrop-blur-md'>
         <div className="flex items-center gap-2 z-10">
-          <Logo />
+          <Logo idSuffix="landing" />
           <span className="flex flex-col font-bold text-stroke text-sub">
             {'지지집'}
             <span className="text-sm text-gray-1 mt-[-4px]">{'엑셀로 된 부동산 정보를 지도에 표출하세요'}</span>
@@ -274,7 +274,7 @@ export default function LandingPage() {
                 <div
                   key={card.id}
                   className={`
-                    absolute w-full h-full bg-white rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.1)]
+                    absolute w-full h-full bg-white dark:bg-gray-9 rounded-3xl shadow-[0_10px_40px_rgba(0,0,0,0.1)]
                     overflow-hidden
                     ${ transformClass } ${ opacityClass } ${ zIndexClass } ${ !isActive ? 'pointer-events-none' : '' }
                     ${ dragState.isDragging && isActive ? '' : 'transition-all duration-600 ease-[cubic-bezier(0.34,1.56,0.64,1)]' }
@@ -305,7 +305,7 @@ export default function LandingPage() {
           </div>
 
           <button
-            className='absolute top-1/2 -translate-y-1/2 left-[-20px] lg:left-[-60px] w-12 h-12 rounded-full bg-white
+            className='absolute top-1/2 -translate-y-1/2 left-[-20px] lg:left-[-60px] w-12 h-12 rounded-full bg-white dark:bg-gray-8
               flex items-center justify-center cursor-pointer transition-all duration-300 z-40 text-gray-5
               hover:bg-gradient-to-r hover:from-[#ff9447] hover:to-[#ed6e13] hover:border-transparent hover:text-white hover:scale-110 active:scale-95'
             onClick={handlePrev}
@@ -315,7 +315,7 @@ export default function LandingPage() {
           </button>
 
           <button
-            className='absolute top-1/2 -translate-y-1/2 right-[-20px] lg:right-[-60px] w-12 h-12 rounded-full bg-white
+            className='absolute top-1/2 -translate-y-1/2 right-[-20px] lg:right-[-60px] w-12 h-12 rounded-full bg-white dark:bg-gray-8
               flex items-center justify-center cursor-pointer transition-all duration-300 z-40 text-gray-5
               hover:bg-gradient-to-r hover:from-[#ff9447] hover:to-[#ed6e13] hover:border-transparent hover:text-white hover:scale-110 active:scale-95'
             onClick={handleNext}
@@ -359,7 +359,7 @@ export default function LandingPage() {
       </main>
 
       <footer className='px-6 py-8 text-center max-w-[800px] mx-auto w-full'>
-        <p className='text-sm text-gray-5 m-0'>{'© 2025 지지집. All rights reserved.'}</p>
+        <p className='text-sm text-gray-2 m-0'>{'© 2025 지지집. All rights reserved.'}</p>
       </footer>
     </div>
   );
