@@ -9,6 +9,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query
 
 from backend.database import get_supabase
+from backend.notice_targets import derive_targets
 from backend.schemas import (
     HousingDetailResponse,
     HousingUnitResponse,
@@ -20,7 +21,11 @@ from backend.schemas import (
 
 router = APIRouter(prefix="/notices", tags=["notices"])
 
-_NOTICE_COLUMNS = "id,pan_id,name,region,notice_type,start_date,end_date,status,dtl_url"
+_NOTICE_COLUMNS = (
+    "id,pan_id,name,region,notice_type,parent_type,start_date,end_date,status,dtl_url"
+)
+#: LH가 접수가 끝난 공고에 붙이는 상태 (PAN_SS).
+CLOSED_STATUS = "접수마감"
 _UNIT_COLUMNS = (
     "id,notice_id,address,address_raw,building,unit_number,housing_group,"
     "exclusive_area,living_area,total_area,rooms,floor,elevator,housing_type,"
@@ -40,8 +45,11 @@ def _to_notice(row: dict, unit_count: int = 0) -> NoticeResponse:
         end_date=row.get("end_date"),
         status=row.get("status"),
         notice_type=row.get("notice_type"),
+        parent_type=row.get("parent_type"),
         dtl_url=row.get("dtl_url"),
         unit_count=unit_count,
+        # 저장하지 않고 읽을 때 계산한다. 규칙을 고쳐도 다시 수집할 필요가 없다.
+        targets=derive_targets(row["name"]),
     )
 
 
@@ -49,27 +57,49 @@ def _to_notice(row: dict, unit_count: int = 0) -> NoticeResponse:
 async def list_notices(
     region: str | None = Query(None, description="지역 필터 (notices.region 정확히 일치)"),
     status: str | None = Query(None, description="공고 상태 필터 (공고중, 접수마감 등)"),
+    notice_type: str | None = Query(None, description="공고 유형 필터 (매입임대, 국민임대 등)"),
+    open_only: bool = Query(False, description="접수마감 공고를 뺀다"),
     has_units: bool = Query(False, description="주택이 파싱된 공고만"),
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
 ) -> NoticeListResponse:
     """공고 목록을 필터·페이지네이션과 함께 조회한다."""
     client = get_supabase()
-    query = client.table("notices").select(_NOTICE_COLUMNS, count="exact")
+    # 주택 수를 공고마다 따로 세면 페이지당 100번 왕복한다. 임베드로 한 번에 받는다.
+    query = (
+        client.table("notices")
+        .select(f"{_NOTICE_COLUMNS},housing_units(count)", count="exact")
+        .eq("housing_units.is_active", True)
+    )
 
     if region:
         query = query.eq("region", region)
     if status:
         query = query.eq("status", status)
+    if notice_type:
+        query = query.eq("notice_type", notice_type)
+    if open_only:
+        query = query.neq("status", CLOSED_STATUS)
 
     start = (page - 1) * size
-    result = query.order("start_date", desc=True).range(start, start + size - 1).execute()
+    # 게시일이 같은 공고가 많아 pan_id로 순서를 고정한다. 안 그러면 페이지 사이에 공고가 겹치거나 빠진다.
+    result = (
+        query.order("start_date", desc=True)
+        .order("pan_id", desc=True)
+        .range(start, start + size - 1)
+        .execute()
+    )
 
-    items = [_to_notice(row, _count_units(client, row["id"])) for row in result.data]
+    items = [_to_notice(row, _embedded_count(row)) for row in result.data]
     if has_units:
         items = [item for item in items if item.unit_count > 0]
 
     return NoticeListResponse(items=items, total=result.count or 0, page=page, size=size)
+
+
+def _embedded_count(row: dict) -> int:
+    embedded = row.get("housing_units") or []
+    return embedded[0].get("count", 0) if embedded else 0
 
 
 def _count_units(client, notice_id: int) -> int:
