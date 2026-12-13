@@ -13,16 +13,38 @@ LH_API_BASE = "http://apis.data.go.kr/B552555/lhLeaseNoticeInfo1/lhLeaseNoticeIn
 PAGE_SIZE_MAX = 100
 
 
-def fetch_notices(date_from: str, page_size: int = PAGE_SIZE_MAX) -> list[dict]:
+def to_api_date(date: str) -> str:
+    """'2026.09.17'이나 '2026-09-17'을 LH API가 받는 '20260917'로 바꾼다."""
+    return "".join(ch for ch in date if ch.isdigit())
+
+
+def build_list_params(date_from: str, date_to: str, page: int, page_size: int) -> dict[str, str]:
+    """목록 조회 파라미터.
+
+    게시일 범위는 PAN_ST_DT / PAN_ED_DT(YYYYMMDD)로 준다. 응답 필드 이름인 PAN_NT_ST_DT를
+    요청에 넣으면 LH가 무시하고 최근 두 달치만 돌려준다. 그러면 그보다 오래된 공고는
+    목록에서 빠져 마감돼도 상태가 갱신되지 않는다.
+    """
+    return {
+        "PG_SZ": str(page_size),
+        "PAGE": str(page),
+        "PAN_ST_DT": to_api_date(date_from),
+        "PAN_ED_DT": to_api_date(date_to),
+    }
+
+
+def fetch_notices(date_from: str, page_size: int = PAGE_SIZE_MAX, date_to: str | None = None) -> list[dict]:
     """공고 목록을 페이지 순회하며 전체 수집한다.
 
     Args:
-        date_from: 조회 시작일 (YYYY.MM.DD)
+        date_from: 게시일 범위 시작 (YYYY.MM.DD)
         page_size: 페이지당 건수 (최대 100)
+        date_to: 게시일 범위 끝 (YYYY.MM.DD). 없으면 오늘
     """
     if not settings.LH_API_KEY:
         raise RuntimeError("NEXT_PUBLIC_LH_API_KEY must be set in environment variables.")
 
+    date_to = date_to or datetime.date.today().strftime("%Y.%m.%d")
     all_notices: list[dict] = []
     page = 1
 
@@ -32,9 +54,7 @@ def fetch_notices(date_from: str, page_size: int = PAGE_SIZE_MAX) -> list[dict]:
                 LH_API_BASE,
                 params={
                     "ServiceKey": settings.LH_API_KEY,
-                    "PG_SZ": str(page_size),
-                    "PAGE": str(page),
-                    "PAN_NT_ST_DT": date_from,
+                    **build_list_params(date_from, date_to, page, page_size),
                 },
             )
             resp.raise_for_status()
