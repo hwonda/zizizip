@@ -50,6 +50,7 @@ zizizip/
 - `npm run lint` — ESLint 검사
 - `backend/.venv/bin/uvicorn backend.main:app --reload --port 8000` — FastAPI 개발 서버 (`npm run dev`와 함께 켜 둘 것. 꺼져 있으면 `/api/py/*`가 500을 반환하고 LH 탭이 로딩에 실패한다)
 - `backend/.venv/bin/pytest backend/tests` — 백엔드 테스트
+- `backend/.venv/bin/python -m backend.collector --status-only` — LH 공고 상태·마감일만 갱신 (첨부 수집 없음)
 - `python3 poc/lh_attachment_poc.py` — LH 첨부 다운로드 PoC
 
 ## Environment Variables (.env.local)
