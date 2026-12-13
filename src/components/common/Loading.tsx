@@ -23,7 +23,7 @@ export default function Loading({ message = '로딩 중...', size = 'md' }: Load
       <div className="relative">
         {/* Outer gradient rotating ring with glow */}
         <div className="size-16 rounded-full ">
-          <div className="w-full h-full bg-white rounded-full" />
+          <div className="w-full h-full bg-background rounded-full" />
         </div>
 
         {/* Multiple orbiting dots */}

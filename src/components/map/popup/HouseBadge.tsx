@@ -31,7 +31,7 @@ const getHouseTypeConfig = (houseType: string): HouseTypeConfig => {
 
   return {
     icon: House,
-    bgColor: 'bg-house-etc',
+    bgColor: 'bg-house-etc-badge',
     label: normalizedType,
   };
 };

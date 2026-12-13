@@ -28,7 +28,7 @@ const SliderFilter = ({ label, min, max, step, marks, value, onChange, formatVal
     <div className="space-y-1">
       <div className="flex items-center justify-between">
         <label className="text-sm font-medium text-main">{label}</label>
-        <span className="text-xs text-accent-1 font-medium">{formatValue(value[0], value[1])}</span>
+        <span className="text-xs text-accent-text font-medium">{formatValue(value[0], value[1])}</span>
       </div>
       <div className="px-2">
         <BaseSlider

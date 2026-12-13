@@ -5,6 +5,7 @@ import { UploadResponse, ExtendedLocationData } from '@/types';
 import { useDatasetManager } from '@/hooks/useDatasetManager';
 import { Upload, X } from 'lucide-react';
 import MapPinIcon from '@/components/icons/MapPinIcon';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   validateUploadResult,
   validateFileSize,
@@ -301,7 +302,7 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
   };
 
   return (
-    <div className="h-full bg-background/90 transition p-2 rounded-lg shadow-xl">
+    <div className="p-2">
       <h2 className="sr-only">{'엑셀(CSV, Excel) 파일 업로드'}</h2>
 
       {/* 파일 업로드 영역 */}
@@ -332,14 +333,14 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
               <div className="flex flex-col items-center cursor-pointer">
                 <Upload className={`w-6 h-6 transition-colors ${
                   isDragOver
-                    ? 'text-primary'
-                    : 'text-gray-1 group-hover:text-primary'
+                    ? 'text-accent-text'
+                    : 'text-gray-1 group-hover:text-accent-text'
                 }`}
                 />
                 <span className={`mt-2 text-sm transition-colors ${
                   isDragOver
-                    ? 'text-primary font-medium'
-                    : 'text-gray-1 group-hover:text-primary'
+                    ? 'text-accent-text font-medium'
+                    : 'text-gray-1 group-hover:text-accent-text'
                 }`}
                 >
                   {datasets.length >= 3
@@ -347,7 +348,7 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
                     : 'CSV 또는 Excel 파일 선택'
                   }
                 </span>
-                <span className="text-xs text-gray-5 group-hover:text-primary transition duration-200">
+                <span className="text-xs text-gray-2 group-hover:text-accent-text transition duration-200">
                   {'파일을 드래그하거나 클릭하여 선택하세요'}
                 </span>
               </div>
@@ -364,21 +365,21 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
                       }}
                     />
                   </div>
-                  <div className="mt-1 text-right text-xs text-[rgb(115,115,115)]">
+                  <div className="mt-1 text-right text-xs text-gray-2">
                     {progress}{'%'}
                   </div>
                 </div>
 
                 {/* Loading message */}
                 <div className="text-center">
-                  <p className="text-sm font-medium text-primary">
+                  <p className="text-sm font-medium text-accent-text">
                     {loadingStage === 'validating' && '파일 검증 중'}
                     {loadingStage === 'parsing' && '파일 파싱 중'}
                     {loadingStage === 'geocoding' && '주소 변환 중'}
                     {loadingStage === 'finalizing' && '마무리 중'}
                     <LoadingDots />
                   </p>
-                  <p className="mt-1 text-xs text-gray-3">
+                  <p className="mt-1 text-xs text-gray-2">
                     {loadingStage === 'validating' && '파일 형식과 헤더를 확인하고 있어요'}
                     {loadingStage === 'parsing' && '데이터를 읽어들이고 있어요'}
                     {loadingStage === 'geocoding' && '주소를 좌표로 변환하고 있어요'}
@@ -420,13 +421,13 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
             {totalDatasets > 1 && (
               <button
                 onClick={handleToggleAll}
-                className="text-xs px-2 py-1 text-gray-4 hover:text-gray-1 rounded transition"
+                className="text-xs px-2 py-1 max-md:min-h-10 text-gray-2 hover:text-gray-1 rounded transition"
               >
                 {selectedCount === totalDatasets ? '전체 해제' : '전체 선택'}
               </button>
             )}
           </div>
-          <span className="text-xs text-gray-5 mb-2">
+          <span className="text-xs text-gray-2 mb-2">
             {'최대 3개까지 업로드 가능합니다.'}
           </span>
 
@@ -445,11 +446,10 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
                   <div className="flex items-start justify-between">
                     <label className="flex flex-col cursor-pointer flex-1">
                       <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={selected}
-                          onChange={() => handleDatasetToggle(dataset.id)}
-                          className="h-4 w-4 text-primary rounded focus:ring-primary"
+                          onCheckedChange={() => handleDatasetToggle(dataset.id)}
+                          aria-label={`${ dataset.name } 지도에 표시`}
                         />
                         <div className="flex flex-1 items-center gap-1">
                           <MapPinIcon
@@ -457,14 +457,15 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
                             size={16}
                             className="shrink-0"
                           />
-                          <span className="font-medium text-sm text-gray-1 w-[164px] truncate line-clamp-1">
+                          <span className="font-medium text-sm text-gray-1 min-w-0 flex-1 truncate">
                             {dataset.name}
                           </span>
                         </div>
                         <button
                           onClick={() => handleDatasetRemove(dataset.id)}
-                          className="text-error hover:text-error transition"
+                          className="flex items-center justify-center size-6 max-md:size-10 -m-1 text-error hover:text-error transition"
                           title="데이터셋 삭제"
+                          aria-label="데이터셋 삭제"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -494,7 +495,7 @@ export default function UploadSidebar({ onDataUploaded }: UploadSidebarProps) {
           </div>
 
           {selectedCount === 0 && (
-            <div className="mt-2 text-center text-xs text-secondary">
+            <div className="mt-2 text-center text-xs text-accent-text">
               {'표출할 데이터셋을 선택해주세요'}
             </div>
           )}

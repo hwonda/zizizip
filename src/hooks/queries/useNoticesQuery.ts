@@ -15,11 +15,52 @@ async function fetchJson<T>(url: string): Promise<T> {
   return response.json();
 }
 
+// FastAPI의 size 상한과 같다.
+const PAGE_SIZE = 100;
+
+/**
+ * 공고를 끝 페이지까지 받는다. 지역·유형 필터는 받은 뒤 화면에서 건다.
+ * 접수마감 공고는 수집·보관만 하고 목록에는 내보내지 않는다(openOnly). 지역 이름 목록을 만들 때만 전부 받는다.
+ */
+async function fetchNotices(openOnly: boolean): Promise<NoticeListResponse> {
+  const items: NoticeListResponse['items'] = [];
+  let total = 0;
+
+  for (let page = 1; ; page += 1) {
+    const params = new URLSearchParams({
+      page: String(page),
+      size: String(PAGE_SIZE),
+      open_only: String(openOnly),
+    });
+    const response = await fetchJson<NoticeListResponse>(`${ API_BASE }/notices?${ params.toString() }`);
+    items.push(...response.items);
+    total = response.total;
+    if (response.items.length < PAGE_SIZE || items.length >= total) break;
+  }
+
+  return { items, total, page: 1, size: items.length };
+}
+
 export const useNoticesQuery = () => {
   return useQuery({
-    queryKey: ['notices'],
-    queryFn: () => fetchJson<NoticeListResponse>(`${ API_BASE }/notices`),
+    queryKey: ['notices', 'list'],
+    queryFn: () => fetchNotices(true),
     staleTime: STALE_TIME,
+  });
+};
+
+/**
+ * 지금까지 수집된 모든 공고(접수마감 포함)의 지역 값. 희망 지역 선택지를 데이터에 실제로 쓰이는 이름으로 만든다.
+ * 지역 이름은 거의 바뀌지 않아 한 번 받으면 오래 쓴다.
+ */
+export const useNoticeRegionNamesQuery = () => {
+  return useQuery({
+    queryKey: ['notices', 'region-names'],
+    queryFn: async () => {
+      const { items } = await fetchNotices(false);
+      return [...new Set(items.map((notice) => notice.region).filter((region): region is string => !!region))];
+    },
+    staleTime: 60 * 60 * 1000,
   });
 };
 
@@ -40,7 +81,7 @@ function combineDetails(results: UseQueryResult<NoticeDetailResponse>[]) {
 export const useNoticeDetailQueries = (panIds: string[]) => {
   return useQueries({
     queries: panIds.map((panId) => ({
-      queryKey: ['notices', panId],
+      queryKey: ['notices', 'detail', panId],
       queryFn: () => fetchJson<NoticeDetailResponse>(`${ API_BASE }/notices/${ panId }`),
       staleTime: STALE_TIME,
     })),

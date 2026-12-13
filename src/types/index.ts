@@ -34,6 +34,9 @@ export interface LocationData {
   lon?: number;
 }
 
+// 가격 세트 한 개 (보증금·월세·적용 계층 라벨)
+export type PriceSet = NonNullable<LocationData['priceSets']>[number];
+
 // VWorld 지오코딩 응답 타입 정의
 export interface VWorldGeocodeResponse {
   response: {

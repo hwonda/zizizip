@@ -5,6 +5,7 @@ import {
   RoomCategory,
   SLIDER_DEFAULTS,
 } from '@/stores/useFilterStore';
+import { applicablePriceSets, IncomeTier } from '@/utils/incomeTier';
 
 /**
  * 층수를 카테고리로 변환
@@ -51,6 +52,7 @@ function checkPriceCondition(
   depositRange: { min: number; max: number },
   monthlyRange: { min: number; max: number },
   saleRange: { min: number; max: number },
+  incomeTier: IncomeTier | null,
 ): boolean {
   // 매매가 체크
   if (location.price?.sale !== undefined) {
@@ -85,9 +87,10 @@ function checkPriceCondition(
       if (depositOk && monthlyOk) return true;
     }
 
-    // priceSets 체크 (하나라도 만족하면 OK)
-    if (location.priceSets && location.priceSets.length > 0) {
-      const anySetMatches = location.priceSets.some((set) => {
+    // priceSets 체크 (하나라도 만족하면 OK). 소득 구간을 정했으면 그 구간의 가격만 본다.
+    const priceSets = applicablePriceSets(location.priceSets, incomeTier);
+    if (priceSets.length > 0) {
+      const anySetMatches = priceSets.some((set) => {
         const depositOk = !hasDepositFilter
           || (set.deposit !== undefined
             && isInRange(set.deposit, depositRange, SLIDER_DEFAULTS.deposit.max));
@@ -120,6 +123,12 @@ export function filterLocations(
   filter: FilterState,
 ): ExtendedLocationData[] {
   return locations.filter((location) => {
+    // 0. 희망 지역: 주소가 고른 시·도 이름으로 시작해야 한다.
+    if (filter.regions.length > 0
+      && !filter.regions.some((region) => location.address.startsWith(region))) {
+      return false;
+    }
+
     // 1. 주택유형 필터
     if (location.houseType !== undefined) {
       if (!filter.houseTypes.has(location.houseType)) {
@@ -180,7 +189,7 @@ export function filterLocations(
     }
 
     // 6. 가격 필터
-    if (!checkPriceCondition(location, filter.deposit, filter.monthly, filter.sale)) {
+    if (!checkPriceCondition(location, filter.deposit, filter.monthly, filter.sale, filter.incomeTier)) {
       return false;
     }
 

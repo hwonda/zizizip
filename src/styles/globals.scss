@@ -6,8 +6,13 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css');
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
 
+// dark: 변형을 OS 설정이 아니라 <html class="dark">에 묶는다. 테마는 사용자가 고를 수 있어야 한다.
+@custom-variant dark (&:where(.dark, .dark *));
+
 body {
   font-family: var(--font-suit), var(--font-pretendard), var(--font-noto);
+  background-color: var(--background-color);
+  color: var(--text-main-color);
 }
 
 button {
@@ -45,6 +50,18 @@ button {
   --house-officetel: rgb(68, 94, 168);
   --house-etc: rgb(71, 161, 104);
 
+  // shadcn 컴포넌트 전경색. primary·secondary 위 글자는 두 테마 모두 흰색이다.
+  --on-accent-color: rgb(255, 255, 255);
+
+  // 주황 글자 전용. primary 주황은 밝은 바탕 위 글자로 대비 4.5:1이 안 나와 더 어둡게 둔다.
+  --accent-text-color: rgb(170, 58, 0);
+  // 선택 상태 바탕. 지도 위에 떠도 대비가 흔들리지 않게 불투명하게 섞는다.
+  --accent-tint-color: color-mix(in srgb, var(--primary-color) 12%, var(--background-color));
+  // 주택유형 배지 바탕. --house-etc 초록 위 흰 글자는 대비가 모자라 배지만 진하게 쓴다.
+  --house-etc-badge: rgb(40, 120, 70);
+
+  color-scheme: light;
+
   --font-suit: 'Suit', sans-serif;
   --font-pretendard: 'Pretendard Variable', sans-serif;
   --font-noto: 'Noto Sans KR', sans-serif;
@@ -76,6 +93,12 @@ button {
   --gray-8: rgb(45, 45, 45);
   --gray-9: rgb(27, 27, 27);
   --gray-10: rgb(15, 15, 15);
+
+  color-scheme: dark;
+
+  // 어두운 바탕에서는 primary 주황 그대로도 대비가 충분하다.
+  --accent-text-color: var(--primary-color);
+  --accent-tint-color: color-mix(in srgb, var(--primary-color) 15%, var(--background-color));
 
   --house-apartment: rgb(108, 62, 181);
   --house-officetel: rgb(68, 94, 168);
@@ -115,9 +138,29 @@ button {
   --color-gray-9: var(--gray-9);
   --color-gray-10: var(--gray-10);
 
+  // shadcn/ui 색 이름을 기존 팔레트에 얹는다. 기존 토큰 이름·값은 건드리지 않는다.
+  // --color-foreground는 이 프로젝트에서 본문 회색이라 shadcn 컴포넌트 글자는 main 색을 쓴다.
+  --color-primary-foreground: var(--on-accent-color);
+  --color-secondary-foreground: var(--on-accent-color);
+  --color-card: var(--background-color);
+  --color-card-foreground: var(--text-main-color);
+  --color-popover: var(--background-color);
+  --color-popover-foreground: var(--text-main-color);
+  --color-muted: var(--gray-9);
+  --color-muted-foreground: var(--gray-3);
+  --color-accent: var(--gray-9);
+  --color-accent-foreground: var(--text-main-color);
+  --color-destructive: var(--error-color);
+  --color-border: var(--gray-8);
+  --color-input: var(--gray-7);
+  --color-ring: var(--primary-color);
+
   --color-house-apartment: var(--house-apartment);
   --color-house-officetel: var(--house-officetel);
   --color-house-etc: var(--house-etc);
+  --color-house-etc-badge: var(--house-etc-badge);
+  --color-accent-text: var(--accent-text-color);
+  --color-accent-tint: var(--accent-tint-color);
 
   --font-suit: var(--font-suit);
   --font-pretendard: var(--font-pretendard);
@@ -128,6 +171,7 @@ button {
   display: none;
 }
 
+// 지도 위 글자 외곽 번짐. 테마 배경색을 써야 다크 지도에서도 읽힌다.
 .text-stroke {
-  text-shadow: 0 0 10px white, 0 0 10px white, 0 0 10px white
+  text-shadow: 0 0 10px var(--background-color), 0 0 10px var(--background-color), 0 0 10px var(--background-color);
 }

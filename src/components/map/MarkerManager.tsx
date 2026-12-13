@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { LabelMode } from '@/utils/marker/priceLabel';
 import { ExtendedLocationData, LocationGroup } from '@/types';
 import Map from 'ol/Map';
 import VectorSource from 'ol/source/Vector';
@@ -19,7 +20,7 @@ interface MarkerManagerProps {
   vectorSource: VectorSource | null;
   locations: ExtendedLocationData[];
   showAllMarkers: boolean;
-  showMarkerLabels?: boolean;
+  labelMode?: LabelMode;
   onMarkerClick?: (group: LocationGroup)=> void;
 }
 
@@ -28,7 +29,7 @@ export default function MarkerManager({
   vectorSource,
   locations,
   showAllMarkers,
-  showMarkerLabels = true,
+  labelMode = 'price',
   onMarkerClick,
 }: MarkerManagerProps) {
   // 이전 locations 데이터를 저장하여 불필요한 업데이트 방지
@@ -43,7 +44,7 @@ export default function MarkerManager({
     vectorSource,
     createClusterStyle,
     createMarkerStyle,
-    showMarkerLabels,
+    labelMode,
   });
 
   // 마커 이벤트 처리 훅
@@ -112,7 +113,7 @@ export default function MarkerManager({
         });
 
         // 일반 마커 스타일 설정 (클러스터는 별도 useEffect에서 처리)
-        feature.setStyle(createMarkerStyle(feature, showMarkerLabels));
+        feature.setStyle(createMarkerStyle(feature, labelMode));
 
         vectorSource.addFeature(feature);
       } catch (err) {
@@ -132,7 +133,7 @@ export default function MarkerManager({
 
     // 이전 데이터 저장
     prevLocationsRef.current = [...locations];
-  }, [map, vectorSource, locations, createMarkerStyle, showAllMarkers, showMarkerLabels, currentZoom]);
+  }, [map, vectorSource, locations, createMarkerStyle, showAllMarkers, labelMode, currentZoom]);
 
   // 마커 표출/숨김 토글
   useEffect(() => {
@@ -153,9 +154,9 @@ export default function MarkerManager({
     // 모든 마커의 스타일 업데이트
     const features = vectorSource.getFeatures();
     features.forEach((feature) => {
-      feature.setStyle(createMarkerStyle(feature, showMarkerLabels));
+      feature.setStyle(createMarkerStyle(feature, labelMode));
     });
-  }, [vectorSource, showMarkerLabels, createMarkerStyle]);
+  }, [vectorSource, labelMode, createMarkerStyle]);
 
   return null; // 이 컴포넌트는 UI를 렌더링하지 않음
 }

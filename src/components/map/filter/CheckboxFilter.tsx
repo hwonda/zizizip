@@ -31,7 +31,7 @@ const CheckboxFilter = ({
           <button
             type="button"
             onClick={() => onSelectAll(!allSelected)}
-            className="text-xs text-gray-4 hover:text-primary transition-colors"
+            className="text-xs max-md:min-h-10 max-md:px-2 text-gray-2 hover:text-accent-text transition-colors"
           >
             {allSelected ? '전체 해제' : '전체 선택'}
           </button>
@@ -45,10 +45,10 @@ const CheckboxFilter = ({
               key={option.value}
               type="button"
               onClick={() => onToggle(option.value)}
-              className={`px-3 py-1.5 text-sm rounded-lg border transition-all duration-200 ${
+              className={`px-3 py-1.5 max-md:min-h-10 text-sm rounded-lg border transition-all duration-200 ${
                 isSelected
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background text-gray-3 border-gray-7 hover:border-primary hover:text-primary'
+                  ? 'bg-accent-tint text-accent-text border-accent-1'
+                  : 'bg-background text-gray-2 border-gray-7 hover:border-primary hover:text-accent-text'
               }`}
             >
               {option.label}

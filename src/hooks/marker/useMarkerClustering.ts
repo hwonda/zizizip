@@ -4,13 +4,14 @@ import VectorSource from 'ol/source/Vector';
 import VectorLayer from 'ol/layer/Vector';
 import Cluster from 'ol/source/Cluster';
 import Feature from 'ol/Feature';
+import { LabelMode } from '@/utils/marker/priceLabel';
 
 interface UseMarkerClusteringParams {
   map: OLMap | null;
   vectorSource: VectorSource | null;
   createClusterStyle: (feature: any)=> any;
-  createMarkerStyle: (feature: any, showLabels: boolean)=> any;
-  showMarkerLabels: boolean;
+  createMarkerStyle: (feature: any, mode: LabelMode)=> any;
+  labelMode: LabelMode;
 }
 
 // 줌 레벨 임계값 상수
@@ -26,7 +27,7 @@ export function useMarkerClustering({
   vectorSource,
   createClusterStyle,
   createMarkerStyle,
-  showMarkerLabels,
+  labelMode,
 }: UseMarkerClusteringParams) {
   const [currentZoom, setCurrentZoom] = useState(13);
   const datasetLayersRef = useRef<Map<string, { source: VectorSource; cluster: Cluster; layer: VectorLayer<Cluster> }>>(new Map());
@@ -113,14 +114,15 @@ export function useMarkerClustering({
       return;
     }
 
-    const normalLayer = new VectorLayer({ source: vectorSource });
+    // 가격 라벨끼리 겹치면 한쪽을 숨긴다. 핀은 스타일에서 obstacle로 두어 늘 그려진다.
+    const normalLayer = new VectorLayer({ source: vectorSource, declutter: true });
     map.addLayer(normalLayer);
 
     // 마커 스타일 적용
     features.forEach((feature) => {
-      feature.setStyle(createMarkerStyle(feature, showMarkerLabels));
+      feature.setStyle(createMarkerStyle(feature, labelMode));
     });
-  }, [map, vectorSource, createMarkerStyle, showMarkerLabels]);
+  }, [map, vectorSource, createMarkerStyle, labelMode]);
 
   // 핵심: 현재 상태에 맞게 레이어 동기화
   const syncLayersWithCurrentState = useCallback(() => {

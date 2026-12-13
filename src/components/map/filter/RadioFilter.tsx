@@ -29,10 +29,10 @@ const RadioFilter = ({
               key={option.value}
               type="button"
               onClick={() => onChange(option.value)}
-              className={`px-3 py-1.5 text-sm rounded-lg border transition-all duration-200 ${
+              className={`px-3 py-1.5 max-md:min-h-10 text-sm rounded-lg border transition-all duration-200 ${
                 isSelected
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-background text-gray-3 border-gray-7 hover:border-primary hover:text-primary'
+                  ? 'bg-accent-tint text-accent-text border-accent-1'
+                  : 'bg-background text-gray-2 border-gray-7 hover:border-primary hover:text-accent-text'
               }`}
             >
               {option.label}
