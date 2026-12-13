@@ -3,11 +3,13 @@
     python -m backend.collector                 전국 주거용 공고 전체 (상가·토지·가정어린이집 제외)
     python -m backend.collector --limit 1       공고 1건만 (0-3 수직 관통 검증용)
     python -m backend.collector --dry-run       DB·Storage 쓰기 없이 조회만
+    python -m backend.collector --status-only   공고 메타(상태·마감일)만 갱신하고 첨부는 건드리지 않는다
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import sys
 
 from backend.collector import attachments, ingest, lh_api, repository, storage
@@ -19,10 +21,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=0, help="처리할 공고 수 (0이면 전체)")
     parser.add_argument("--dry-run", action="store_true", help="DB·Storage에 쓰지 않는다")
     parser.add_argument("--run-type", default="manual", choices=["manual", "scheduled"])
+    parser.add_argument("--status-only", action="store_true", help="공고 메타만 갱신한다 (첨부 수집 없음)")
     return parser.parse_args(argv)
 
 
-def collect(*, days: int, limit: int, dry_run: bool, run_type: str) -> int:
+def collect(*, days: int, limit: int, dry_run: bool, run_type: str, status_only: bool = False) -> int:
     """공고를 수집한다. 실패한 공고 수를 반환한다."""
     date_from = lh_api.default_date_from(days)
     print(f"[1] LH API 조회: {date_from} ~ 현재")
@@ -56,10 +59,24 @@ def collect(*, days: int, limit: int, dry_run: bool, run_type: str) -> int:
         pan_id = notice["PAN_ID"]
         print(f"\n[2] {notice.get('PAN_NM')} ({pan_id})")
         try:
-            _collect_one(notice, counters)
+            if status_only:
+                repository.upsert_notice(notice)
+            else:
+                _collect_one(notice, counters)
         except Exception as exc:
             print(f"    실패: {exc}")
             errors.append({"stage": "collect", "notice_id": pan_id, "message": str(exc)})
+
+    # 조회 기간 밖으로 밀려난 공고는 목록에 없어 '공고중'으로 남는다. 마감일이 지난 것만 닫는다.
+    # --limit으로 일부만 본 실행에서는 목록이 온전하지 않으므로 건너뛴다.
+    if not limit:
+        try:
+            seen = {n["PAN_ID"] for n in all_notices}
+            closed = repository.close_expired_missing(seen, datetime.date.today())
+            print(f"\n[3] 목록에 없고 마감일이 지난 공고 {closed}건을 접수마감으로 변경")
+        except Exception as exc:
+            print(f"    마감 처리 실패: {exc}")
+            errors.append({"stage": "close_expired", "notice_id": None, "message": str(exc)})
 
     status = "완료" if not errors else ("실패" if len(errors) == len(targets) else "부분실패")
     summary = (
@@ -170,7 +187,11 @@ def _parse_one(content: bytes, *, notice_id: int, file_row_id: int, counters: di
 def main() -> int:
     args = parse_args()
     return 1 if collect(
-        days=args.days, limit=args.limit, dry_run=args.dry_run, run_type=args.run_type
+        days=args.days,
+        limit=args.limit,
+        dry_run=args.dry_run,
+        run_type=args.run_type,
+        status_only=args.status_only,
     ) else 0
 
 

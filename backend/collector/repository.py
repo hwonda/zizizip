@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from backend.collector.mapper import HousingUnit
 from backend.database import get_supabase_admin
@@ -44,6 +44,47 @@ def upsert_notice(notice: dict) -> int:
         .execute()
     )
     return result.data[0]["id"]
+
+
+#: LH가 접수 끝난 공고에 쓰는 상태 표기.
+STATUS_CLOSED = "접수마감"
+
+
+def is_past(end_date: str | None, today: date) -> bool:
+    """마감일('2026.09.30')이 오늘보다 앞인지. 날짜를 못 읽으면 지났다고 보지 않는다."""
+    if not end_date:
+        return False
+    try:
+        return datetime.strptime(end_date.strip(), "%Y.%m.%d").date() < today
+    except ValueError:
+        return False
+
+
+def close_expired_missing(seen_pan_ids: set[str], today: date) -> int:
+    """이번 조회 목록에 없고 마감일도 지난 공고를 접수마감으로 바꾼다. 바꾼 건수를 반환한다.
+
+    조회 기간보다 오래된 공고는 목록에 나오지 않아 마지막으로 본 상태('공고중')로 남는다.
+    목록에 없다는 것만으로는 마감이라 단정하지 않고, 마감일이 지난 것만 닫는다.
+    """
+    rows = _select_all(
+        "notices",
+        "id,pan_id,end_date,status",
+        apply=lambda q: q.neq("status", STATUS_CLOSED),
+    )
+    stale = [
+        row["id"]
+        for row in rows
+        if row["pan_id"] not in seen_pan_ids and is_past(row["end_date"], today)
+    ]
+    for start in range(0, len(stale), 100):
+        (
+            get_supabase_admin()
+            .table("notices")
+            .update({"status": STATUS_CLOSED, "updated_at": _now()})
+            .in_("id", stale[start:start + 100])
+            .execute()
+        )
+    return len(stale)
 
 
 def get_notice_file(notice_id: int, file_id: str) -> dict | None:
